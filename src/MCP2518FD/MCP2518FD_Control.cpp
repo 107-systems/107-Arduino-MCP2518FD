@@ -48,13 +48,13 @@ static size_t roundUpToWord(size_t const len)
   return (len + 3) & ~static_cast<size_t>(3);
 }
 
-static void toBytes(uint32_t const word, uint8_t * buf)
+static void wordToBytes(uint32_t const word, uint8_t * buf)
 {
   for (uint8_t b = 0; b < 4; b++)
     buf[b] = static_cast<uint8_t>(word >> (8 * b));
 }
 
-static uint32_t toWord(uint8_t const * buf)
+static uint32_t bytesToWord(uint8_t const * buf)
 {
   uint32_t word = 0;
   for (uint8_t b = 0; b < 4; b++)
@@ -108,8 +108,8 @@ bool MCP2518FD_Control::transmit(uint32_t const id, uint8_t const * data, uint8_
   if (is_rtr)      ctrl |= bm(MSGOBJ::RTR);
   if (is_fd_frame) ctrl |= bm(MSGOBJ::FDF) | bm(MSGOBJ::BRS);
 
-  toBytes(is_ext ? toExtIdReg(id) : toStdIdReg(id), tx_obj);
-  toBytes(ctrl, tx_obj + 4);
+  wordToBytes(is_ext ? toExtIdReg(id) : toStdIdReg(id), tx_obj);
+  wordToBytes(ctrl, tx_obj + 4);
 
   size_t data_size = 0;
   if (!is_rtr && len > 0)
@@ -146,8 +146,8 @@ bool MCP2518FD_Control::receive(uint32_t & id, uint8_t * data, uint8_t & len)
 
   if (is_valid)
   {
-    uint32_t const id_reg = toWord(header);
-    uint32_t const ctrl   = toWord(header + 4);
+    uint32_t const id_reg = bytesToWord(header);
+    uint32_t const ctrl   = bytesToWord(header + 4);
 
     bool const is_ext = (ctrl & bm(MSGOBJ::IDE)) == bm(MSGOBJ::IDE);
     bool const is_rtr = (ctrl & bm(MSGOBJ::RTR)) == bm(MSGOBJ::RTR);
