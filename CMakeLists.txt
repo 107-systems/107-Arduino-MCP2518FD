@@ -15,6 +15,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 ##########################################################################
 add_library(${PROJECT_NAME} STATIC
     "src/MCP2518FD/MCP2518FD_Const.cpp"
+    "src/MCP2518FD/MCP2518FD_Io.cpp"
 )
 ##########################################################################
 target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra -Wpedantic -Werror)
